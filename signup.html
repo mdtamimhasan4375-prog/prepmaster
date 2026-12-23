@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Create account — PrepMaster</title><link rel="stylesheet" href="style.css"></head><body>
+<section><div class="wrap"><div class="panel auth"><span class="eyebrow">Join 2,48,000+ learners</span>
+<h1 style="margin:.2em 0">Create your free account</h1>
+<label>Full name</label><input id="name" placeholder="e.g. Tanvir Hasan" autocomplete="name">
+<label>Email</label><input id="email" type="email" placeholder="you@example.com" autocomplete="email">
+<label>Target exam</label><select id="target"><option>BCS</option><option>Bank Job</option><option>SSC</option><option>HSC</option>
+<option>University Admission</option><option>IELTS</option><option>GRE / GMAT</option><option>Medical / Engineering Admission</option><option>Teacher Recruitment</option></select>
+<label>Password</label><input id="pw" type="password" placeholder="At least 8 characters" autocomplete="new-password">
+<label>Confirm password</label><input id="pw2" type="password" placeholder="Repeat password" autocomplete="new-password">
+<p class="err" id="err"></p>
+<button class="btn amber" style="width:100%" onclick="signup()">Create account</button>
+<p style="text-align:center;color:var(--muted)">Already have an account? <a href="login.html">Log in</a></p>
+</div></div></section>
+<script src="app.js"></script><script>
+async function signup(){
+ const name=$('#name').value.trim(),email=$('#email').value.trim().toLowerCase(),
+ pw=$('#pw').value,pw2=$('#pw2').value,err=$('#err');
+ if(name.length<3)return err.textContent='Please enter your full name.';
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return err.textContent='Please enter a valid email address.';
+ if(pw.length<8)return err.textContent='Password must be at least 8 characters.';
+ if(pw!==pw2)return err.textContent='Passwords do not match.';
+ const all=users();
+ if(all.some(u=>u.email===email))return err.textContent='An account with this email already exists. Please log in.';
+ const salt=Math.random().toString(36).slice(2)+Date.now().toString(36);
+ all.push({name,email,target:$('#target').value,salt,hash:await hashPw(pw,salt),joined:new Date().toLocaleDateString('en-GB')});
+ store.set('users',all);store.set('session',email);
+ toast('Welcome to PrepMaster, '+name.split(' ')[0]+'! 🎯');
+ setTimeout(()=>location.href='dashboard.html',800);
+}
+document.addEventListener('keydown',e=>{if(e.key==='Enter')signup()});
+</script></body></html>

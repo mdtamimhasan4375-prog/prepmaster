@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pricing — PrepMaster</title><link rel="stylesheet" href="style.css"></head><body>
+<section class="page-hero"><div class="wrap" style="text-align:center"><span class="eyebrow">Simple pricing</span><h1>Plans for every aspirant</h1>
+<p style="margin:0 auto">Pay with bKash, Nagad or card. Cancel anytime. Promo <b>MERIT20</b> gives 20% off, <b>STUDENT10</b> gives 10% off.</p>
+<div class="toggle" style="margin-top:20px"><button id="tMonthly" class="on" onclick="setCycle('monthly')">Monthly</button>
+<button id="tYearly" onclick="setCycle('yearly')">Yearly · save 33%</button></div></div></section>
+<section><div class="wrap"><div class="grid" id="plans" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))"></div>
+<div class="panel" style="margin-top:30px;text-align:center"><h3>Every plan includes</h3>
+<p style="color:var(--muted)">Timed mock tests · Score analytics · Study planner · Mobile + desktop access · Bangla & English support · 7-day money-back guarantee</p></div>
+</div></section>
+<div class="modal-bg" id="modalBg"><div class="modal"><button class="icon-btn x" onclick="closeModal()">✕</button><div id="modalBody"></div></div></div>
+<script src="app.js"></script><script>
+let cycle='monthly',selPlan=null,promo=0;
+function setCycle(c){cycle=c;$('#tMonthly').classList.toggle('on',c==='monthly');$('#tYearly').classList.toggle('on',c==='yearly');render()}
+function render(){
+ $('#plans').innerHTML=PLANS.map(p=>`<article class="card plan ${p.pop?'pop':''}"><div class="body">
+ ${p.pop?'<span class="badge amber">Most popular</span>':''}<h3>${p.name}</h3>
+ <div class="price" style="font-size:2.1rem">${taka(p[cycle])}<small style="font-size:.9rem;color:var(--muted)"> /${cycle==='monthly'?'month':'year'}</small></div>
+ ${cycle==='yearly'?`<p>That's only ${taka(Math.round(p.yearly/12))}/month</p>`:''}
+ <ul>${p.feats.map(f=>`<li>${f}</li>`).join('')}</ul><span class="spacer"></span>
+ <button class="btn ${p.pop?'amber':''}" onclick="checkout('${p.id}')">Choose ${p.name}</button></div></article>`).join('');
+}
+function checkout(id){if(!requireLogin())return;selPlan=PLANS.find(p=>p.id===id);promo=0;drawCheckout();$('#modalBg').classList.add('open')}
+function drawCheckout(){
+ const base=selPlan[cycle],disc=Math.round(base*promo),total=base-disc;
+ $('#modalBody').innerHTML=`<h2>Checkout — ${selPlan.name} (${cycle})</h2>
+ <table><tr><td>${selPlan.name} plan · ${cycle}</td><td style="text-align:right">${taka(base)}</td></tr>
+ ${disc?`<tr><td>Promo discount</td><td style="text-align:right;color:var(--green)">−${taka(disc)}</td></tr>`:''}
+ <tr><td><b>Total payable</b></td><td style="text-align:right"><b>${taka(total)}</b></td></tr></table>
+ <label>Promo code</label><div class="row"><input id="promo" placeholder="MERIT20" style="flex:1">
+ <button class="btn small ghost" onclick="applyPromo()">Apply</button></div>
+ <label>Payment method</label>
+ <div class="row" id="methods">${['bKash','Nagad','Card'].map((m,i)=>`<button class="slot ${i===0?'sel':''}" onclick="pickMethod(this)">${m}</button>`).join('')}</div>
+ <div id="payFields"></div><p class="err" id="perr"></p>
+ <button class="btn amber" style="width:100%" onclick="pay(${total})">Pay ${taka(total)}</button>
+ <p style="color:var(--muted);font-size:.85rem;text-align:center">Secure checkout · 7-day money-back guarantee</p>`;
+ pickMethod($('#methods .slot'));
+}
+let method='bKash';
+function pickMethod(el){method=el.textContent;$$('#methods .slot').forEach(s=>s.classList.toggle('sel',s===el));
+ $('#payFields').innerHTML=method==='Card'
+ ?`<label>Card number</label><input id="card" inputmode="numeric" placeholder="1234 5678 9012 3456" maxlength="19">
+   <div class="row"><div style="flex:1"><label>Expiry</label><input id="exp" placeholder="MM/YY" maxlength="5"></div>
+   <div style="flex:1"><label>CVC</label><input id="cvc" inputmode="numeric" placeholder="123" maxlength="4"></div></div>`
+ :`<label>${method} account number</label><input id="wallet" inputmode="numeric" placeholder="01XXXXXXXXX" maxlength="11">`;
+}
+function applyPromo(){const code=$('#promo').value.trim().toUpperCase();
+ promo=code==='MERIT20'?.2:code==='STUDENT10'?.1:0;
+ if(promo){drawCheckout();toast('Promo applied — '+promo*100+'% off 🎉')}
+ else $('#perr').textContent='That promo code is not valid. Try MERIT20.'}
+function pay(total){
+ if(method==='Card'){if(($('#card').value.replace(/\D/g,'').length<16)||!$('#exp').value||$('#cvc').value.length<3)
+   {$('#perr').textContent='Please enter a valid card number, expiry and CVC.';return}}
+ else if(!/^01[3-9]\d{8}$/.test($('#wallet').value.trim()))
+   {$('#perr').textContent='Enter a valid 11-digit '+method+' number (01XXXXXXXXX).';return}
+ const orders=store.get('orders',[]);
+ const order={id:'PM-'+Math.random().toString(36).slice(2,8).toUpperCase(),plan:selPlan.name,cycle,total,method,
+  date:new Date().toLocaleDateString('en-GB'),status:'Paid'};
+ orders.push(order);store.set('orders',orders);store.set('plan',selPlan.name);
+ $('#modalBody').innerHTML=`<div style="text-align:center"><div style="font-size:3.4rem">🎉</div>
+ <h2>Payment successful!</h2><p>Order <b>${order.id}</b> · ${selPlan.name} (${cycle}) · ${taka(total)} via ${method}</p>
+ <p style="color:var(--muted)">Your plan is active now. A receipt has been saved to your dashboard.</p>
+ <a class="btn" href="dashboard.html">Go to dashboard</a></div>`;
+}
+function closeModal(){$('#modalBg').classList.remove('open')}
+$('#modalBg').addEventListener('click',e=>{if(e.target.id==='modalBg')closeModal()});
+render();
+</script></body></html>

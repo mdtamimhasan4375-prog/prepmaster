@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contact — PrepMaster</title><link rel="stylesheet" href="style.css"></head><body>
+<section class="page-hero"><div class="wrap"><span class="eyebrow">We reply within one working day</span><h1>Contact Us</h1>
+<p>Questions about tracks, payments or mentor bookings? Send us a message.</p></div></section>
+<section><div class="wrap split">
+<div class="panel"><h2>Send a message</h2>
+<label>Your name</label><input id="name" placeholder="Full name">
+<label>Email</label><input id="email" type="email" placeholder="you@example.com">
+<label>Topic</label><select id="topic"><option>Exam tracks & courses</option><option>Payments & refunds</option>
+<option>Mentor bookings</option><option>Technical support</option><option>Partnerships</option></select>
+<label>Message</label><textarea id="msg" rows="5" placeholder="How can we help?"></textarea>
+<p class="err" id="err"></p>
+<button class="btn amber" onclick="send()">Send message</button>
+<div id="sent"></div></div>
+<div>
+<div class="panel"><h3>Head office</h3><p>House 12, Road 5, Dhanmondi<br>Dhaka 1205, Bangladesh</p>
+<p>📞 <a href="tel:+8801700000000">+880 1700-000000</a><br>✉️ <a href="mailto:hello@prepmaster.example">hello@prepmaster.example</a></p>
+<p style="color:var(--muted)">Support hours: Saturday–Thursday, 9 AM – 9 PM (BST)</p></div>
+<img src="images/student-laptop.jpg" alt="PrepMaster support team at work" style="border-radius:20px;margin-top:20px">
+<div class="panel" style="margin-top:20px"><h3>Quick answers</h3>
+<p>Payment or refund question? See the <a href="faq.html">FAQ</a> first — most answers are there in 30 seconds.</p></div>
+</div></div></section>
+<script src="app.js"></script><script>
+function renderSent(){const m=store.get('messages',[]);
+ $('#sent').innerHTML=m.length?'<h3 style="margin-top:24px">Your sent messages</h3>'+[...m].reverse().map(x=>
+ `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><b>${x.topic}</b> · <span style="color:var(--muted)">${x.date} · ${x.status}</span><br>${x.msg}</div>`).join(''):''}
+function send(){
+ const name=$('#name').value.trim(),email=$('#email').value.trim(),msg=$('#msg').value.trim(),err=$('#err');
+ if(name.length<3)return err.textContent='Please enter your name.';
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return err.textContent='Please enter a valid email address.';
+ if(msg.length<10)return err.textContent='Please write a message of at least 10 characters.';
+ err.textContent='';
+ const m=store.get('messages',[]);
+ m.push({name,email,topic:$('#topic').value,msg,date:new Date().toLocaleDateString('en-GB'),status:'Received ✓'});
+ store.set('messages',m);$('#msg').value='';
+ toast('Message sent ✓ We reply within one working day.');renderSent();
+}
+renderSent();
+</script></body></html>

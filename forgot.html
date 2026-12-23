@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forgot password — PrepMaster</title><link rel="stylesheet" href="style.css"></head><body>
+<section><div class="wrap"><div class="panel auth"><span class="eyebrow">Account recovery</span>
+<h1 style="margin:.2em 0">Reset your password</h1>
+<p style="color:var(--muted)">Enter your account email and choose a new password. For your security, verify your target exam as a recovery check.</p>
+<label>Email</label><input id="email" type="email" placeholder="you@example.com">
+<label>Your target exam (chosen at sign-up)</label><select id="target"><option>BCS</option><option>Bank Job</option><option>SSC</option><option>HSC</option>
+<option>University Admission</option><option>IELTS</option><option>GRE / GMAT</option><option>Medical / Engineering Admission</option><option>Teacher Recruitment</option></select>
+<label>New password</label><input id="pw" type="password" placeholder="At least 8 characters">
+<label>Confirm new password</label><input id="pw2" type="password" placeholder="Repeat new password">
+<p class="err" id="err"></p>
+<button class="btn amber" style="width:100%" onclick="reset()">Reset password</button>
+<p style="text-align:center"><a href="login.html">Back to log in</a></p>
+</div></div></section>
+<script src="app.js"></script><script>
+async function reset(){
+ const email=$('#email').value.trim().toLowerCase(),pw=$('#pw').value,err=$('#err');
+ const all=users(),u=all.find(x=>x.email===email);
+ if(!u)return err.textContent='No account found with this email.';
+ if(u.target!==$('#target').value)return err.textContent='Recovery check failed — target exam does not match our records.';
+ if(pw.length<8)return err.textContent='Password must be at least 8 characters.';
+ if(pw!==$('#pw2').value)return err.textContent='Passwords do not match.';
+ u.salt=Math.random().toString(36).slice(2)+Date.now().toString(36);
+ u.hash=await hashPw(pw,u.salt);store.set('users',all);
+ toast('Password reset ✓ Please log in with your new password.');
+ setTimeout(()=>location.href='login.html',900);
+}
+</script></body></html>

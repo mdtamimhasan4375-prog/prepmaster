@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PrepMaster — Exam Preparation Platform Bangladesh</title><meta name="description" content="BCS, Bank Job, SSC, HSC, admission, IELTS, GRE preparation with timed mock tests and score analytics.">
+<link rel="stylesheet" href="style.css"></head><body>
+<section class="hero" style="padding-top:56px"><div class="wrap hero-grid">
+<div><span class="eyebrow">BCS · Bank · Admission · IELTS · GRE</span>
+<h1>Study with a plan.<br>Score with <em>proof.</em></h1>
+<p>PrepMaster turns your exam syllabus into a daily plan, timed mock tests and clear score analytics — so every hour of study moves your merit position.</p>
+<div class="row" style="margin-top:22px"><a class="btn amber" href="mock.html">Take a free mock test</a><a class="btn ghost" href="exams.html">Browse 12 exam tracks</a></div>
+<p style="font-size:.9rem">★★★★★ 4.8/5 from 31,240 learner reviews · bKash, Nagad & card accepted</p></div>
+<div style="position:relative"><img src="images/hero-study.jpg" alt="A student preparing for exams with focused study">
+<div class="score-card">Latest mock score<br><b>168 / 200</b> · Top 4% nationwide</div></div>
+</div></section>
+<div class="wrap stats">
+<div class="stat"><b>2,48,000+</b><span>Active learners</span></div>
+<div class="stat"><b>18,650</b><span>Selections in 2025</span></div>
+<div class="stat"><b>12</b><span>Exam tracks</span></div>
+<div class="stat"><b>4.8/5</b><span>Learner rating</span></div></div>
+
+<section><div class="wrap"><div class="sec-head"><span class="eyebrow">Featured tracks</span>
+<h2>Pick your target exam</h2><p>Structured syllabi, model-test series and mentor support for Bangladesh's most competitive exams.</p></div>
+<div class="grid" id="featured"></div>
+<p style="text-align:center;margin-top:26px"><a class="btn" href="exams.html">See all 12 exam tracks →</a></p></div></section>
+
+<section style="background:var(--surface2)"><div class="wrap"><div class="sec-head"><span class="eyebrow">How it works</span>
+<h2>From syllabus to selection</h2></div><div class="steps">
+<div class="step"><b class="num">01</b><h3>Choose your track</h3><p>Enrol in BCS, Bank Job, admission or any of 12 tracks with a week-by-week syllabus.</p></div>
+<div class="step"><b class="num">02</b><h3>Follow the daily plan</h3><p>Your planner sets daily targets by subject and tracks streaks so consistency compounds.</p></div>
+<div class="step"><b class="num">03</b><h3>Test under real pressure</h3><p>Timed mock tests with negative marking, question palette and per-question explanations.</p></div>
+<div class="step"><b class="num">04</b><h3>Fix weak topics</h3><p>Analytics pinpoint your weakest subjects and recommend exactly what to revise next.</p></div>
+</div></div></section>
+
+<section><div class="wrap split"><img src="images/group-study.jpg" alt="Students studying together" style="border-radius:20px;height:100%;object-fit:cover">
+<div><span class="eyebrow">Score analytics</span><h2 style="font-size:2rem;margin:.2em 0">Know your merit position before the real exam</h2>
+<p style="color:var(--muted)">Every mock test feeds your analytics: subject-wise accuracy, time per question, negative-mark losses and a national percentile estimate.</p>
+<div id="subject-bars"></div>
+<a class="btn" href="planner.html" style="margin-top:16px">Open study planner</a></div></div></section>
+
+<section style="background:var(--surface2)"><div class="wrap"><div class="sec-head"><span class="eyebrow">Success stories</span><h2>Learners who made the merit list</h2></div>
+<div class="grid">
+<div class="quote"><div class="stars">★★★★★</div><p>"The weak-topic analytics showed my Math was costing me 14 marks. Six weeks of targeted drills later, I cleared the 46th BCS preliminary with 172."</p><b>Rifat Chowdhury</b><br><span style="color:var(--muted)">BCS Cadre, Administration</span></div>
+<div class="quote"><div class="stars">★★★★★</div><p>"Daily timed mocks made the real Bangladesh Bank exam feel familiar. I finished with 9 minutes to spare and got selected as Assistant Director."</p><b>Sumaiya Islam</b><br><span style="color:var(--muted)">Assistant Director, Bangladesh Bank</span></div>
+<div class="quote"><div class="stars">★★★★★</div><p>"My IELTS writing jumped from 6.0 to 7.5 after examiner feedback on every task. Now studying for my Masters in Toronto."</p><b>Arif Mahmud</b><br><span style="color:var(--muted)">IELTS 7.5 · University of Toronto</span></div>
+</div></div></section>
+
+<section><div class="wrap"><div class="cta"><h2>Your merit position starts with one mock test</h2>
+<p>Free account · 24-question timed mock · instant score analytics</p>
+<a class="btn amber" href="signup.html">Create free account</a> <a class="btn ghost" href="pricing.html">View plans from ৳499/mo</a></div></div></section>
+<script src="app.js"></script><script>
+$('#featured').innerHTML=TRACKS.slice(0,4).map(t=>`<article class="card"><img src="${t.img}" alt="${t.name}">
+<div class="body"><div class="row"><span class="badge">${t.cat}</span><span class="badge amber">${t.level}</span></div>
+<h3>${t.name}</h3><p>${t.desc}</p><div class="meta"><span>★ ${t.rating}</span><span>${t.learners.toLocaleString()} learners</span><span>${t.weeks} weeks</span></div>
+<div class="row"><span class="price">${taka(t.price)} <s>${taka(t.old)}</s></span><span class="spacer"></span>
+<button class="btn small" onclick="enrol('${t.id}')">Enrol</button></div></div></article>`).join('');
+$('#subject-bars').innerHTML=[['Bangla',86],['English',74],['Mathematics',58],['General Knowledge',81],['Science & ICT',69]]
+.map(([s,v])=>`<div class="row" style="margin:12px 0"><span style="width:170px;font-weight:700">${s}</span>
+<div class="bar" style="flex:1"><i style="width:${v}%"></i></div><b>${v}%</b></div>`).join('');
+</script></body></html>

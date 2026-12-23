@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mentors — PrepMaster</title><link rel="stylesheet" href="style.css"></head><body>
+<section class="page-hero"><div class="wrap"><span class="eyebrow">1-to-1 guidance</span><h1>Meet Your Mentors</h1>
+<p>Cadre officers, bankers, examiners and admission coaches. Book a counselling slot and get a personal study roadmap.</p></div></section>
+<section><div class="wrap"><div class="grid" id="grid"></div></div></section>
+<div class="modal-bg" id="modalBg"><div class="modal"><button class="icon-btn x" onclick="closeModal()">✕</button><div id="modalBody"></div></div></div>
+<script src="app.js"></script><script>
+const SLOTS=['10:00 AM','11:30 AM','2:00 PM','4:00 PM','6:00 PM','8:00 PM'];
+const DAYS=[...Array(4)].map((_,i)=>{const d=new Date(Date.now()+(i+1)*864e5);
+ return d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})});
+let selDay=DAYS[0],selSlot=null,curMentor=null;
+$('#grid').innerHTML=MENTORS.map((m,i)=>`<article class="card"><img src="${m.img}" alt="${m.name}">
+<div class="body"><h3>${m.name}</h3><p>${m.role}</p>
+<div class="row">${m.tags.map(t=>`<span class="badge">${t}</span>`).join('')}</div>
+<div class="meta"><span>★ ${m.rating}</span><span>${m.exp} experience</span><span>${m.sessions.toLocaleString()} sessions</span></div>
+<div class="row"><span class="price">${taka(m.price)}<small style="font-size:.8rem;color:var(--muted)"> /session</small></span>
+<span class="spacer"></span><button class="btn small" onclick="book(${i})">Book slot</button></div></div></article>`).join('');
+function book(i){curMentor=MENTORS[i];selSlot=null;selDay=DAYS[0];drawBooking();$('#modalBg').classList.add('open')}
+function drawBooking(){
+ const taken=store.get('bookings',[]).filter(b=>b.mentor===curMentor.name&&b.day===selDay).map(b=>b.slot);
+ $('#modalBody').innerHTML=`<h2>Book ${curMentor.name}</h2><p style="color:var(--muted)">${curMentor.role} · 45-minute video counselling · ${taka(curMentor.price)}</p>
+ <label>Choose a day</label><div class="row">${DAYS.map(d=>`<button class="slot ${d===selDay?'sel':''}" onclick="selDay='${d}';selSlot=null;drawBooking()">${d}</button>`).join('')}</div>
+ <label>Available slots</label><div class="row">${SLOTS.map(s=>`<button class="slot ${s===selSlot?'sel':''}" ${taken.includes(s)?'disabled':''} onclick="selSlot='${s}';drawBooking()">${s}</button>`).join('')}</div>
+ <label>What do you want to discuss?</label><textarea id="topic" rows="2" placeholder="e.g. My BCS written preparation strategy for the next 3 months"></textarea>
+ <p class="err" id="berr"></p>
+ <button class="btn amber" style="width:100%" onclick="confirmBooking()">Confirm booking ${selSlot?'· '+selDay+' at '+selSlot:''}</button>`;
+}
+function confirmBooking(){
+ if(!requireLogin())return;
+ if(!selSlot){$('#berr').textContent='Please choose a time slot.';return}
+ const b=store.get('bookings',[]);
+ b.push({mentor:curMentor.name,day:selDay,slot:selSlot,topic:$('#topic').value.trim(),price:curMentor.price,status:'Confirmed'});
+ store.set('bookings',b);closeModal();
+ toast('Booked ✓ '+curMentor.name+' · '+selDay+' at '+selSlot);
+}
+function closeModal(){$('#modalBg').classList.remove('open')}
+$('#modalBg').addEventListener('click',e=>{if(e.target.id==='modalBg')closeModal()});
+</script></body></html>

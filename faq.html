@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FAQ — PrepMaster</title><link rel="stylesheet" href="style.css"></head><body>
+<section class="page-hero"><div class="wrap"><span class="eyebrow">Help centre</span><h1>Frequently Asked Questions</h1>
+<p>Everything about tracks, mock tests, payments and mentor bookings.</p></div></section>
+<section><div class="wrap" style="max-width:820px"><div id="faqs"></div>
+<div class="cta" style="margin-top:30px"><h2>Still have a question?</h2><p>Our support team replies within one working day.</p>
+<a class="btn amber" href="contact.html">Contact support</a></div></div></section>
+<script src="app.js"></script><script>
+const FAQS=[
+['How do mock tests work?','Each mock is a timed MCQ exam with a question palette, mark-for-review and optional negative marking (−0.25 per wrong answer, BCS style). On submit you get your score, subject breakdown, an estimated national percentile and per-question explanations. Results are saved to your dashboard and planner automatically.'],
+['Which exams does PrepMaster cover?','Twelve tracks: BCS, Bank Job, SSC, HSC, University Admission, IELTS, GRE, GMAT, NTRCA, Primary Assistant Teacher, Medical Admission and Engineering Admission.'],
+['How do I pay?','We accept bKash, Nagad and debit/credit cards. Choose a plan on the Pricing page, apply a promo code if you have one (MERIT20 gives 20% off), and pay — your plan activates instantly and the receipt appears in your dashboard.'],
+['Can I get a refund?','Yes. Every paid plan carries a 7-day money-back guarantee. Contact support within 7 days of payment and we refund to your original payment method within 3–5 working days.'],
+['How do mentor sessions work?','Pick a mentor, choose a day and time slot, and tell them what you want to discuss. Sessions are 45-minute video calls. You can cancel free of charge from your dashboard up to 2 hours before the session.'],
+['What is the study planner?','Your daily command centre: set a daily study target, manage tasks by subject, and get weak-topic recommendations calculated from your mock-test accuracy. It also tracks your streak and subject-wise progress.'],
+['Is my account data safe?','Your password is stored only as a salted cryptographic hash in your own browser and is never sent to any server. Study data (mocks, bookings, orders) is kept in your browser storage on this device.'],
+['Can I use PrepMaster on my phone?','Yes — the whole platform is fully responsive and works on any modern phone browser, so you can take mocks and check your planner anywhere.'],
+['Do you offer certificates?','Elite plan members receive a verifiable certificate of completion for each finished track, useful for job applications and portfolios.'],
+['How do I change my target exam?','Your target exam is set at sign-up and used for recovery checks. To change it, contact support from your account email and we will update it within one working day.']];
+$('#faqs').innerHTML=FAQS.map(([q,a])=>`<div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')">${q}<span>▾</span></button>
+<div class="faq-a">${a}</div></div>`).join('');
+</script></body></html>

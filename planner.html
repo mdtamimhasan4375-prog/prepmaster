@@ -1,0 +1,87 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Study Planner & Analytics — PrepMaster</title><link rel="stylesheet" href="style.css"></head><body>
+<section class="page-hero"><div class="wrap"><span class="eyebrow">Plan · Track · Improve</span><h1>Study Planner & Analytics</h1>
+<p>Daily targets, subject progress and weak-topic recommendations driven by your mock test results.</p></div></section>
+<section><div class="wrap">
+<div class="stats" style="margin:0 0 26px" id="topStats"></div>
+<div class="split">
+<div>
+<div class="panel"><h2>Today's study plan</h2>
+<div class="row"><input id="taskText" placeholder="Add a task… e.g. Revise Bangla sandhi rules" style="flex:2">
+<select id="taskSub" style="flex:1"><option>Bangla</option><option>English</option><option>Math</option><option>GK</option><option>Science</option><option>ICT</option></select>
+<button class="btn small" onclick="addTask()">Add</button></div>
+<div id="tasks" style="margin-top:16px"></div>
+<label>Daily target (minutes)</label>
+<div class="row"><input type="range" id="target" min="30" max="480" step="30" style="flex:1"><b id="targetVal"></b></div>
+<div class="bar"><i id="dayBar"></i></div><p id="dayNote" style="color:var(--muted)"></p></div>
+
+<div class="panel" style="margin-top:22px"><h2>Subject-wise progress</h2><div id="subjects"></div>
+<p style="color:var(--muted);font-size:.9rem">Progress blends completed study tasks with your mock-test accuracy per subject.</p></div>
+</div>
+<div>
+<div class="panel"><h2>🎯 Weak-topic recommendations</h2><div id="recs"></div></div>
+<div class="panel" style="margin-top:22px"><h2>Mock score trend</h2><div id="trend"></div></div>
+<div class="panel" style="margin-top:22px"><h3>Weekly rhythm</h3><div id="week"></div></div>
+</div></div></div></section>
+<script src="app.js"></script><script>
+const SUBS=['Bangla','English','Math','GK','Science','ICT'];
+let tasks=store.get('tasks',[
+ {t:'Solve 30 Math MCQs (percentage & profit-loss)',s:'Math',done:true,mins:45},
+ {t:'Read 2 English comprehension passages',s:'English',done:true,mins:40},
+ {t:'Revise Bangladesh GK: constitution articles',s:'GK',done:false,mins:35},
+ {t:'Bangla grammar: samas & sandhi practice',s:'Bangla',done:false,mins:40}]);
+let target=store.get('dailyTarget',180);
+function save(){store.set('tasks',tasks)}
+function render(){
+ const mocks=store.get('mocks',[]),streak=store.get('streak',{days:0});
+ const doneMins=tasks.filter(t=>t.done).reduce((a,t)=>a+t.mins,0);
+ const avg=mocks.length?Math.round(mocks.reduce((a,m)=>a+m.accuracy,0)/mocks.length):0;
+ $('#topStats').innerHTML=`
+ <div class="stat"><b>${streak.days} 🔥</b><span>Day streak</span></div>
+ <div class="stat"><b>${mocks.length}</b><span>Mocks completed</span></div>
+ <div class="stat"><b>${avg}%</b><span>Avg. accuracy</span></div>
+ <div class="stat"><b>${doneMins}/${target}m</b><span>Studied today</span></div>`;
+ $('#tasks').innerHTML=tasks.length?tasks.map((t,i)=>`<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)">
+ <input type="checkbox" ${t.done?'checked':''} onchange="toggleTask(${i})" style="width:auto">
+ <span style="flex:1;${t.done?'text-decoration:line-through;color:var(--muted)':''}">${t.t}</span>
+ <span class="badge">${t.s}</span><span style="color:var(--muted)">${t.mins}m</span>
+ <button class="fav" onclick="delTask(${i})" title="Delete">✕</button></div>`).join('')
+ :'<p class="empty">No tasks yet — add your first study task above.</p>';
+ $('#target').value=target;$('#targetVal').textContent=target+' min';
+ $('#dayBar').style.width=Math.min(100,doneMins/target*100)+'%';
+ $('#dayNote').textContent=doneMins>=target?'🎉 Daily target reached — excellent consistency!':
+  (target-doneMins)+' minutes left to hit today\'s target.';
+ /* subject progress */
+ const agg={};SUBS.forEach(s=>agg[s]={c:0,t:0});
+ mocks.forEach(m=>Object.entries(m.bySub||{}).forEach(([s,v])=>{if(agg[s]){agg[s].c+=v.c;agg[s].t+=v.t}}));
+ const prog=SUBS.map(s=>{const acc=agg[s].t?agg[s].c/agg[s].t*100:null;
+  const taskPct=tasks.filter(t=>t.s===s).length?tasks.filter(t=>t.s===s&&t.done).length/tasks.filter(t=>t.s===s).length*100:0;
+  return {s,acc,val:Math.round(acc===null?taskPct:acc*.7+taskPct*.3)}});
+ $('#subjects').innerHTML=prog.map(p=>`<div class="row" style="margin:12px 0"><span style="width:110px;font-weight:700">${p.s}</span>
+ <div class="bar" style="flex:1"><i style="width:${p.val}%"></i></div><b>${p.val}%</b>
+ <span style="color:var(--muted);font-size:.85rem">${p.acc===null?'no mock data yet':'mock accuracy '+Math.round(p.acc)+'%'}</span></div>`).join('');
+ const weak=[...prog].sort((a,b)=>a.val-b.val).slice(0,3);
+ const tips={Bangla:'Drill samas, sandhi and 20 literature MCQs daily.',English:'Two comprehension passages + 15 vocabulary words daily.',
+ Math:'Speed drills: percentage, ratio and train problems with a timer.',GK:'Revise constitution, liberation war and current affairs notes.',
+ Science:'Formula sheet revision + 20 MCQs on physics basics.',ICT:'Number systems, logic gates and MS Office shortcuts practice.'};
+ $('#recs').innerHTML=(mocks.length?'':'<p style="color:var(--muted)">Take a <a href="mock.html">mock test</a> to unlock data-driven recommendations. Starting priorities:</p>')
+ +weak.map((w,i)=>`<div style="padding:12px 0;border-bottom:1px solid var(--line)"><b>${i+1}. ${w.s}</b> — currently ${w.val}%
+ <p style="margin:4px 0;color:var(--muted)">${tips[w.s]}</p>
+ <button class="btn small ghost" onclick="quickAdd('${w.s}')">Add to today's plan</button></div>`).join('');
+ $('#trend').innerHTML=mocks.length?mocks.slice(-7).map(m=>`<div class="row" style="margin:9px 0">
+ <span style="width:90px;color:var(--muted)">${m.date}</span><div class="bar" style="flex:1"><i style="width:${m.accuracy}%"></i></div>
+ <b>${m.score}/${m.total}</b></div>`).join(''):'<p style="color:var(--muted)">No mocks yet. <a href="mock.html">Take your first mock →</a></p>';
+ const days=['Sat','Sun','Mon','Tue','Wed','Thu','Fri'];
+ $('#week').innerHTML=days.map((d,i)=>`<div class="row" style="margin:8px 0"><span style="width:44px;font-weight:700">${d}</span>
+ <div class="bar" style="flex:1"><i style="width:${[80,65,90,70,85,40,55][i]}%"></i></div><span>${[160,130,180,140,170,80,110][i]}m</span></div>`).join('')
+ +'<p style="color:var(--muted);font-size:.88rem">Your typical weekly study rhythm across PrepMaster learners at your level.</p>';
+}
+function addTask(){const t=$('#taskText').value.trim();if(!t){toast('Write a task first');return}
+ tasks.push({t,s:$('#taskSub').value,done:false,mins:30});$('#taskText').value='';save();render();toast('Task added to today\'s plan')}
+function quickAdd(s){tasks.push({t:'Focused revision session: '+s,s,done:false,mins:40});save();render();toast(s+' session added')}
+function toggleTask(i){tasks[i].done=!tasks[i].done;save();render();if(tasks[i].done)toast('Nice work — task complete ✓')}
+function delTask(i){tasks.splice(i,1);save();render()}
+$('#target').addEventListener('input',e=>{target=+e.target.value;store.set('dailyTarget',target);render()});
+$('#taskText').addEventListener('keydown',e=>{if(e.key==='Enter')addTask()});
+render();
+</script></body></html>

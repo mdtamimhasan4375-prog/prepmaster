@@ -1,0 +1,64 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard — PrepMaster</title><link rel="stylesheet" href="style.css"></head><body>
+<section class="page-hero"><div class="wrap"><span class="eyebrow">Learner dashboard</span>
+<h1 id="hello">Your Dashboard</h1><p id="sub"></p></div></section>
+<section><div class="wrap" id="stage"></div></section>
+<script src="app.js"></script><script>
+const u=currentUser();
+if(!u){$('#stage').innerHTML=`<div class="panel empty"><h2>Please log in to view your dashboard</h2>
+<p>Your enrolled tracks, mock history, bookings and payments live here.</p>
+<a class="btn" href="login.html">Log in</a> <a class="btn amber" href="signup.html">Create free account</a></div>`}
+else{
+ $('#hello').textContent='Assalamu alaikum, '+u.name.split(' ')[0]+' 👋';
+ $('#sub').textContent='Target: '+u.target+' · Member since '+u.joined+' · Plan: '+(store.get('plan','Free'));
+ const enrolled=store.get('enrolled',[]).map(id=>TRACKS.find(t=>t.id===id)).filter(Boolean);
+ const mocks=store.get('mocks',[]),bookings=store.get('bookings',[]),orders=store.get('orders',[]);
+ const streak=store.get('streak',{days:0});
+ const avg=mocks.length?Math.round(mocks.reduce((a,m)=>a+m.accuracy,0)/mocks.length):0;
+ const best=mocks.length?Math.max(...mocks.map(m=>m.accuracy)):0;
+ const badges=[['🎯 First Mock',mocks.length>=1],['🔥 3-Day Streak',streak.days>=3],
+  ['🏆 80% Accuracy',best>=80],['📚 Track Enrolled',enrolled.length>=1],
+  ['🧑‍🏫 Mentor Booked',bookings.length>=1],['💎 Pro Member',orders.length>=1],
+  ['📈 5 Mocks Done',mocks.length>=5],['⭐ 90% Accuracy',best>=90]];
+ $('#stage').innerHTML=`
+ <div class="stats" style="margin:0 0 26px">
+ <div class="stat"><b>${streak.days} 🔥</b><span>Day streak</span></div>
+ <div class="stat"><b>${mocks.length}</b><span>Mock tests</span></div>
+ <div class="stat"><b>${avg}%</b><span>Avg. accuracy</span></div>
+ <div class="stat"><b>${enrolled.length}</b><span>Enrolled tracks</span></div></div>
+ <div class="row" style="margin-bottom:24px"><a class="btn amber" href="mock.html">Take a mock test</a>
+ <a class="btn ghost" href="planner.html">Study planner</a><a class="btn ghost" href="exams.html">Browse tracks</a>
+ <a class="btn ghost" href="mentors.html">Book a mentor</a></div>
+ <div class="split"><div>
+ <div class="panel"><h2>My enrolled tracks</h2>
+ ${enrolled.length?enrolled.map((t,i)=>`<div class="row" style="padding:12px 0;border-bottom:1px solid var(--line)">
+ <img src="${t.img}" alt="" style="width:74px;height:52px;object-fit:cover;border-radius:10px">
+ <div style="flex:1"><b>${t.name}</b><div class="bar" style="margin-top:6px"><i style="width:${Math.min(92,18+i*23+avg/3)}%"></i></div></div>
+ <b>${Math.round(Math.min(92,18+i*23+avg/3))}%</b>
+ <button class="btn small ghost" onclick="unenrol('${t.id}')">Leave</button></div>`).join('')
+ :'<p style="color:var(--muted)">No tracks yet. <a href="exams.html">Enrol in your first track →</a></p>'}</div>
+ <div class="panel" style="margin-top:22px"><h2>Mock test history</h2>
+ ${mocks.length?`<table><tr><th>Date</th><th>Score</th><th>Accuracy</th><th>Percentile</th></tr>
+ ${[...mocks].reverse().map(m=>`<tr><td>${m.date}</td><td><b>${m.score}/${m.total}</b></td><td>${m.accuracy}%</td><td>Top ${100-m.percentile}%</td></tr>`).join('')}</table>
+ <h3>Accuracy trend</h3>${mocks.slice(-7).map(m=>`<div class="row" style="margin:8px 0"><span style="width:90px;color:var(--muted)">${m.date}</span>
+ <div class="bar" style="flex:1"><i style="width:${m.accuracy}%"></i></div><b>${m.accuracy}%</b></div>`).join('')}`
+ :'<p style="color:var(--muted)">No mocks yet. <a href="mock.html">Take your first timed mock →</a></p>'}</div>
+ </div><div>
+ <div class="panel"><h2>Achievements</h2><div class="row">
+ ${badges.map(([b,on])=>`<span class="badge ${on?'amber':''}" style="${on?'':'opacity:.45'};padding:8px 13px;font-size:.82rem">${b}${on?' ✓':''}</span>`).join('')}</div></div>
+ <div class="panel" style="margin-top:22px"><h2>Mentor bookings</h2>
+ ${bookings.length?bookings.map((b,i)=>`<div style="padding:11px 0;border-bottom:1px solid var(--line)">
+ <b>${b.mentor}</b><br><span style="color:var(--muted)">${b.day} · ${b.slot} · ${taka(b.price)} · ${b.status}</span>
+ ${b.topic?`<br><span style="color:var(--muted)">“${b.topic}”</span>`:''}
+ <br><button class="btn small ghost" style="margin-top:6px" onclick="cancelBooking(${i})">Cancel booking</button></div>`).join('')
+ :'<p style="color:var(--muted)">No bookings yet. <a href="mentors.html">Meet the mentors →</a></p>'}</div>
+ <div class="panel" style="margin-top:22px"><h2>Payments</h2>
+ ${orders.length?`<table><tr><th>Order</th><th>Plan</th><th>Amount</th><th>Method</th></tr>
+ ${orders.map(o=>`<tr><td>${o.id}<br><small style="color:var(--muted)">${o.date}</small></td><td>${o.plan} (${o.cycle})</td>
+ <td><b>${taka(o.total)}</b></td><td>${o.method} · ${o.status}</td></tr>`).join('')}</table>`
+ :'<p style="color:var(--muted)">Free plan active. <a href="pricing.html">Upgrade for full access →</a></p>'}</div>
+ </div></div>`;
+}
+function unenrol(id){store.set('enrolled',store.get('enrolled',[]).filter(e=>e!==id));toast('Track removed');location.reload()}
+function cancelBooking(i){const b=store.get('bookings',[]);b.splice(i,1);store.set('bookings',b);toast('Booking cancelled');location.reload()}
+</script></body></html>

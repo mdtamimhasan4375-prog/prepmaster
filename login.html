@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Log in — PrepMaster</title><link rel="stylesheet" href="style.css"></head><body>
+<section><div class="wrap"><div class="panel auth"><span class="eyebrow">Welcome back</span>
+<h1 style="margin:.2em 0">Log in to PrepMaster</h1>
+<label>Email</label><input id="email" type="email" placeholder="you@example.com" autocomplete="email">
+<label>Password</label><input id="pw" type="password" placeholder="Your password" autocomplete="current-password">
+<p class="err" id="err"></p>
+<button class="btn" style="width:100%" onclick="login()">Log in</button>
+<p style="text-align:center"><a href="forgot.html">Forgot your password?</a></p>
+<p style="text-align:center;color:var(--muted)">New to PrepMaster? <a href="signup.html">Create a free account</a></p>
+</div></div></section>
+<script src="app.js"></script><script>
+async function login(){
+ const email=$('#email').value.trim().toLowerCase(),pw=$('#pw').value,err=$('#err');
+ const u=users().find(x=>x.email===email);
+ if(!u)return err.textContent='No account found with this email. Please sign up first.';
+ if(await hashPw(pw,u.salt)!==u.hash)return err.textContent='Incorrect password. Please try again.';
+ store.set('session',email);
+ toast('Welcome back, '+u.name.split(' ')[0]+'! 👋');
+ setTimeout(()=>location.href='dashboard.html',700);
+}
+document.addEventListener('keydown',e=>{if(e.key==='Enter')login()});
+</script></body></html>

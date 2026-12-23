@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exam Tracks — PrepMaster</title><link rel="stylesheet" href="style.css"></head><body>
+<section class="page-hero"><div class="wrap"><span class="eyebrow">12 exam tracks</span><h1>Exam Tracks & Courses</h1>
+<p>Search, filter and compare structured preparation tracks. Open any syllabus to see the full curriculum before you enrol.</p></div></section>
+<section><div class="wrap">
+<div class="toolbar">
+<input id="q" type="search" placeholder="Search tracks… e.g. BCS, IELTS, medical">
+<select id="cat"><option value="">All categories</option></select>
+<select id="lvl"><option value="">All levels</option><option>Foundation</option><option>Intermediate</option><option>Advanced</option></select>
+<select id="sort"><option value="pop">Sort: Most popular</option><option value="priceAsc">Price: low to high</option><option value="priceDesc">Price: high to low</option><option value="rating">Highest rated</option></select>
+<button class="btn ghost" id="favOnly">♥ Favourites</button>
+</div>
+<p id="count" style="color:var(--muted);font-weight:600"></p>
+<div class="grid" id="grid"></div><div class="empty" id="empty" style="display:none">No tracks match your filters. <button class="btn small" onclick="resetFilters()">Reset filters</button></div>
+</div></section>
+<div class="modal-bg" id="modalBg"><div class="modal"><button class="icon-btn x" onclick="closeModal()">✕</button><div id="modalBody"></div></div></div>
+<script src="app.js"></script><script>
+let favs=store.get('favs',[]),showFav=false;
+$('#cat').innerHTML+=[...new Set(TRACKS.map(t=>t.cat))].map(c=>`<option>${c}</option>`).join('');
+function render(){
+ let list=TRACKS.filter(t=>{
+  const q=$('#q').value.toLowerCase();
+  return (!q||(t.name+' '+t.cat+' '+t.desc).toLowerCase().includes(q))
+   &&(!$('#cat').value||t.cat===$('#cat').value)
+   &&(!$('#lvl').value||t.level===$('#lvl').value)
+   &&(!showFav||favs.includes(t.id))});
+ const s=$('#sort').value;
+ list.sort((a,b)=>s==='priceAsc'?a.price-b.price:s==='priceDesc'?b.price-a.price:s==='rating'?b.rating-a.rating:b.learners-a.learners);
+ $('#count').textContent=list.length+' track'+(list.length===1?'':'s')+' found';
+ $('#empty').style.display=list.length?'none':'block';
+ const enrolled=store.get('enrolled',[]);
+ $('#grid').innerHTML=list.map(t=>`<article class="card"><img src="${t.img}" alt="${t.name}">
+ <div class="body"><div class="row"><span class="badge">${t.cat}</span><span class="badge amber">${t.level}</span><span class="spacer"></span>
+ <button class="fav ${favs.includes(t.id)?'on':''}" onclick="toggleFav('${t.id}')" title="Favourite">♥</button></div>
+ <h3>${t.name}</h3><p>${t.desc}</p>
+ <div class="meta"><span>★ ${t.rating}</span><span>${t.learners.toLocaleString()} learners</span><span>${t.weeks} weeks</span></div>
+ <div class="row"><span class="price">${taka(t.price)} <s>${taka(t.old)}</s></span></div>
+ <div class="row"><button class="btn small ghost" onclick="openSyllabus('${t.id}')">View syllabus</button>
+ <button class="btn small" onclick="enrol('${t.id}');render()">${enrolled.includes(t.id)?'Enrolled ✓':'Enrol now'}</button></div>
+ </div></article>`).join('');
+}
+function toggleFav(id){favs=favs.includes(id)?favs.filter(f=>f!==id):[...favs,id];store.set('favs',favs);render()}
+function openSyllabus(id){const t=TRACKS.find(x=>x.id===id);
+ $('#modalBody').innerHTML=`<img src="${t.img}" alt="${t.name}" style="border-radius:14px;height:200px;width:100%;object-fit:cover">
+ <h2>${t.name}</h2><div class="meta"><span class="badge">${t.cat}</span><span class="badge amber">${t.level}</span><span>★ ${t.rating}</span><span>${t.weeks} weeks</span></div>
+ <p>${t.desc}</p><h3>Curriculum</h3><ol>${t.syllabus.map((s,i)=>`<li style="margin:8px 0"><b>Module ${i+1}:</b> ${s}</li>`).join('')}</ol>
+ <p>Includes weekly model tests, downloadable notes, score analytics and mentor Q&A.</p>
+ <div class="row"><span class="price">${taka(t.price)} <s>${taka(t.old)}</s></span><span class="spacer"></span>
+ <button class="btn" onclick="enrol('${t.id}');closeModal()">Enrol now</button></div>`;
+ $('#modalBg').classList.add('open')}
+function closeModal(){$('#modalBg').classList.remove('open')}
+$('#modalBg').addEventListener('click',e=>{if(e.target.id==='modalBg')closeModal()});
+function resetFilters(){$('#q').value='';$('#cat').value='';$('#lvl').value='';showFav=false;render()}
+['q','cat','lvl','sort'].forEach(id=>$('#'+id).addEventListener('input',render));
+$('#favOnly').onclick=()=>{showFav=!showFav;$('#favOnly').classList.toggle('amber',showFav);render()};
+render();
+</script></body></html>
